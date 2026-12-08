@@ -35,12 +35,17 @@ npm install -g web-revive          # or run it with npx web-revive ...
 npx playwright install chromium    # the browser web-revive drives
 ```
 
-Then revive a game in one command. Point it at a dead page, a direct `.swf`/`.jar`, a local file, or an
-Internet Archive capture URL:
+To try the GPL-licensed Math Slash example from a fresh directory, get the game and its license from
+the project repository:
 
 ```bash
+git clone --depth 1 https://github.com/Abelo9996/web-revive.git
+cd web-revive
 web-revive revive examples/flash-mathslash/MathSlash.swf --title "Math Slash"
 ```
+
+For a game you already have, run `web-revive revive /path/to/game.swf` from any directory. You can
+also supply a JAR, a dead page URL, a direct game URL, or an Internet Archive capture URL.
 
 It finds the game (recovering it from the Internet Archive if the page is gone), inspects it, fetches the
 right runtime, packages a static site, opens it in headless Chrome, runs a short input script to get past
