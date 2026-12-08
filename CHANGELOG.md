@@ -5,6 +5,10 @@ Keep a Changelog, and this project aims to follow Semantic Versioning.
 
 ## [Unreleased]
 
+### Fixed
+
+- If Chromium cannot start, verification saves a failed result with installation guidance and leaves no preview server running.
+
 ## [0.2.0] - 2026-10-23
 
 ### Added

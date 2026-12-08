@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { GameplayAction, PackageResult, VerifyInteraction, VerifyResult } from "../types.js";
 import { Workspace } from "../util/evidence.js";
-import { serve } from "./serve.js";
+import { serve, type ServeHandle } from "./serve.js";
 import { defaultInputScript, judgeReachedGameplay } from "./gameplay.js";
 import { decodePng, frameActivity, type DecodedImage } from "../util/png.js";
 import { encodeGif } from "../util/gif.js";
@@ -83,19 +83,28 @@ export async function verify(workspaceRoot: string, options: VerifyOptions = {})
   const kind: "flash" | "java" = options.kind ?? (pkg?.kind === "java" ? "java" : "flash");
   const runtime = options.runtime ?? pkg?.runtime ?? (kind === "flash" ? "ruffle" : "cheerpj");
 
-  const pw = await loadPlaywright();
-  if (!pw) {
+  const unavailable = async (note: string): Promise<VerifyResult> => {
     const result = baseResult(kind, runtime);
-    result.notes.push("Playwright is not installed. Run `npm i playwright` and `npx playwright install chromium` to enable verify.");
+    result.notes.push(note);
     await ws.writeJson("verify.json", result);
     return result;
-  }
+  };
 
-  const server = await serve(ws.siteDir, { crossOriginIsolation: options.crossOriginIsolation });
-  const browser = await pw.chromium.launch({ headless: true });
+  const pw = await loadPlaywright();
+  if (!pw) return unavailable("Playwright is not installed. Run `npm i playwright` and `npx playwright install chromium` to enable verify.");
+
+  let browser;
+  try {
+    browser = await pw.chromium.launch({ headless: true });
+  } catch (error) {
+    const reason = (error instanceof Error ? error.message : String(error)).split("\n")[0];
+    return unavailable(`Could not start Chromium. ${reason}\nCheck that Chromium can run on this host. Install it with \`npx playwright install chromium\`.`);
+  }
+  let server: ServeHandle | undefined;
   const consoleErrors: string[] = [];
 
   try {
+    server = await serve(ws.siteDir, { crossOriginIsolation: options.crossOriginIsolation });
     const page = await browser.newPage();
     page.on("console", (msg) => {
       if (msg.type() === "error") consoleErrors.push(msg.text());
@@ -152,8 +161,11 @@ export async function verify(workspaceRoot: string, options: VerifyOptions = {})
     await ws.writeJson("verify.json", result);
     return result;
   } finally {
-    await browser.close();
-    await server.close();
+    try {
+      await browser.close();
+    } finally {
+      await server?.close();
+    }
   }
 }
 
