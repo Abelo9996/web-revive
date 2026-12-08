@@ -33,7 +33,7 @@ async function save(workspace: string | undefined, name: string, data: unknown):
  * itself never calls a model.
  */
 export function createServer(): McpServer {
-  const server = new McpServer({ name: "web-revive", version: "0.2.0" });
+  const server = new McpServer({ name: "web-revive", version: "0.2.1" });
 
   server.tool(
     "revive",
