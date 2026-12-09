@@ -21,12 +21,26 @@ try {
     const deadline = Date.now() + 120_000;
     while (true) {
       const png = await page.locator("#wr-stage").screenshot();
-      const { data } = decodePng(png);
-      let green = 0;
+      const { data, width } = decodePng(png);
+      // AWT paints the green background before its caption. Wait for both.
+      let left = width, right = -1, top = Infinity, bottom = -1;
       for (let i = 0; i < data.length; i += 4) {
-        if (data[i] === 26 && data[i + 1] === 147 && data[i + 2] === 111) green++;
+        if (data[i] !== 26 || data[i + 1] !== 147 || data[i + 2] !== 111) continue;
+        const x = (i / 4) % width;
+        const y = Math.floor(i / 4 / width);
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+        top = Math.min(top, y);
+        bottom = Math.max(bottom, y);
       }
-      if (green >= 1000) {
+      let captionPixels = 0;
+      for (let y = top + 2; y < bottom - 1; y++) {
+        for (let x = left + 2; x < right - 1; x++) {
+          const i = (y * width + x) * 4;
+          if (data[i] > 225 && data[i + 1] > 225 && data[i + 2] > 225) captionPixels++;
+        }
+      }
+      if (right - left >= 200 && bottom - top >= 60 && captionPixels >= 20) {
         await writeFile(screenshot, png);
         console.log("The support JAR painted its marker in Chromium.");
         break;
