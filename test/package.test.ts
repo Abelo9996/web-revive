@@ -47,11 +47,16 @@ describe("packageSite", () => {
   it("builds a Java site that references the CheerpJ loader and an applet tag", async () => {
     const gameFile = path.join(dir, "applet.jar");
     await writeFile(gameFile, buildZip([{ name: "A.class", data: fakeClass(52) }]));
+    const library = path.join(dir, "support,one.JAR");
+    const data = path.join(dir, "settings.txt");
+    await writeFile(library, buildZip([{ name: "Support.class", data: fakeClass(52) }]));
+    await writeFile(data, "fixture");
     const ws = path.join(dir, "work-java");
     const r = await packageSite(ws, {
       gameFile,
       kind: "java",
       appletClass: "com.example.A",
+      assets: [library, data, library],
       cheerpjLoaderUrl: "https://cjrtnc.leaningtech.com/4.3/loader.js",
       cheerpjVersion: "4.3",
     });
@@ -59,7 +64,7 @@ describe("packageSite", () => {
     const html = await readFile(r.indexHtml, "utf8");
     expect(html).toContain("cjrtnc.leaningtech.com/4.3/loader.js");
     expect(html).toContain('code="com.example.A"');
-    expect(html).toContain('archive="applet.jar"');
+    expect(html).toContain('archive="applet.jar,support%2Cone.JAR"');
     expect(html).toContain("cheerpjInit()");
   });
 

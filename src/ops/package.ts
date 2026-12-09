@@ -45,8 +45,12 @@ export async function packageSite(workspaceRoot: string, input: PackageInput): P
   const gameName = path.basename(input.gameFile);
   await copyFile(input.gameFile, path.join(ws.siteDir, gameName));
 
+  const jarFiles = new Set([gameName]);
   for (const asset of input.assets ?? []) {
-    if (existsSync(asset)) await copyFile(asset, path.join(ws.siteDir, path.basename(asset)));
+    if (!existsSync(asset)) continue;
+    const name = path.basename(asset);
+    await copyFile(asset, path.join(ws.siteDir, name));
+    if (path.extname(name).toLowerCase() === ".jar") jarFiles.add(name);
   }
 
   let licenseName: string | null = null;
@@ -95,7 +99,7 @@ export async function packageSite(workspaceRoot: string, input: PackageInput): P
       height,
       loaderUrl: input.cheerpjLoaderUrl ?? "https://cjrtnc.leaningtech.com/4.3/loader.js",
       appletClass: input.appletClass ?? null,
-      jarFiles: [gameName],
+      jarFiles: [...jarFiles],
       mainClass: input.mainClass ?? null,
       credits,
     });

@@ -145,7 +145,7 @@ export function flashShell(o: FlashShellOptions): string {
 }
 
 export function javaShell(o: JavaShellOptions): string {
-  const archive = o.jarFiles.map((f) => escapeHtml(f)).join(",");
+  const archive = o.jarFiles.map((f) => encodeURIComponent(f)).join(",");
   const appletTag = o.appletClass
     ? `<applet id="wr-applet" archive="${archive}" code="${escapeHtml(o.appletClass)}" width="${o.width}" height="${o.height}"></applet>`
     : "";
