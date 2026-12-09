@@ -73,6 +73,8 @@ honest reason (an AS3 feature gap, a JNI native library, a file found in no capt
 The whole flow is still available as separate subcommands (`find`, `inspect`, `runtime`, `package`,
 `verify`, `serve`, `report`) when you want to drive a step by hand.
 
+For a Java main class with a dependency, [compile and run the two-JAR example](examples/java-two-jars/). Its browser check saves the marker painted by the support JAR.
+
 ## Use it with your agent
 
 ```bash

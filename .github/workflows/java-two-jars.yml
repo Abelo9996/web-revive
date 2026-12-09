@@ -1,0 +1,42 @@
+name: Two-JAR browser example
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "examples/java-two-jars/**"
+      - ".github/workflows/java-two-jars.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Compile, package and run the application
+        run: |
+          mkdir -p .work/two-jars/classes
+          javac --release 8 -d .work/two-jars/classes examples/java-two-jars/*.java
+          jar cf .work/two-jars/app.jar -C .work/two-jars/classes Start.class
+          jar cf .work/two-jars/support.jar -C .work/two-jars/classes Marker.class
+          node dist/cli.js package .work/two-jars --kind java --game .work/two-jars/app.jar --main Start --asset .work/two-jars/support.jar
+          node examples/java-two-jars/check.mjs .work/two-jars/site .work/two-jars/marker.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: two-jar-browser
+          path: .work/two-jars/marker.png
+          if-no-files-found: warn
+          include-hidden-files: true
