@@ -14,6 +14,21 @@ describe("packageSite", () => {
     await rm(dir, { recursive: true, force: true });
   });
 
+  it("puts support JARs on an explicit main class's class path", async () => {
+    const gameFile = path.join(dir, "application.jar");
+    const dependency = path.join(dir, "support lib.JAR");
+    const data = path.join(dir, "theme.txt");
+    await writeFile(gameFile, buildZip([{ name: "Demo.class", data: fakeClass(52) }]));
+    await writeFile(dependency, buildZip([{ name: "Helper.class", data: fakeClass(52) }]));
+    await writeFile(data, "fixture");
+
+    const site = await packageSite(path.join(dir, "work"), {
+      kind: "java", gameFile, mainClass: "Demo", assets: [dependency, data],
+    });
+    const html = await readFile(site.indexHtml, "utf8");
+    expect(html).toContain('cheerpjRunMain("Demo", "/app/application.jar:/app/support lib.JAR")');
+  });
+
   it("builds a Flash site that references the bundled Ruffle and the game", async () => {
     const ruffleDir = path.join(dir, "ruffle-cache");
     await mkdir(ruffleDir, { recursive: true });

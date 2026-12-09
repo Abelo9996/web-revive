@@ -149,13 +149,14 @@ export function javaShell(o: JavaShellOptions): string {
   const appletTag = o.appletClass
     ? `<applet id="wr-applet" archive="${archive}" code="${escapeHtml(o.appletClass)}" width="${o.width}" height="${o.height}"></applet>`
     : "";
+  const classPath = o.jarFiles.map((name) => "/app/" + name).join(":");
   const runApp = o.appletClass
     ? ""
     : `
       cheerpjCreateDisplay(${o.width}, ${o.height}, document.getElementById("wr-stage"));
       ${
         o.mainClass
-          ? `cheerpjRunMain(${JSON.stringify(o.mainClass)}, ${JSON.stringify("/app/" + (o.jarFiles[0] ?? ""))});`
+          ? `cheerpjRunMain(${JSON.stringify(o.mainClass)}, ${JSON.stringify(classPath)});`
           : `cheerpjRunJar(${JSON.stringify("/app/" + (o.jarFiles[0] ?? ""))});`
       }`;
   return `<!doctype html>
