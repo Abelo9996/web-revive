@@ -42,12 +42,15 @@ export async function packageSite(workspaceRoot: string, input: PackageInput): P
   await mkdir(ws.siteDir, { recursive: true });
 
   if (!existsSync(input.gameFile)) throw new Error(`game file not found: ${input.gameFile}`);
+  const assets = input.assets ?? [];
+  for (const asset of assets) {
+    if (!existsSync(asset)) throw new Error(`asset file not found: ${asset}`);
+  }
   const gameName = path.basename(input.gameFile);
   await copyFile(input.gameFile, path.join(ws.siteDir, gameName));
 
   const jarFiles = new Set([gameName]);
-  for (const asset of input.assets ?? []) {
-    if (!existsSync(asset)) continue;
+  for (const asset of assets) {
     const name = path.basename(asset);
     await copyFile(asset, path.join(ws.siteDir, name));
     if (path.extname(name).toLowerCase() === ".jar") jarFiles.add(name);
