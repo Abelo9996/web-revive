@@ -150,15 +150,24 @@ export function javaShell(o: JavaShellOptions): string {
     ? `<applet id="wr-applet" archive="${archive}" code="${escapeHtml(o.appletClass)}" width="${o.width}" height="${o.height}"></applet>`
     : "";
   const classPath = o.jarFiles.map((name) => "/app/" + name).join(":");
-  const runApp = o.appletClass
-    ? ""
-    : `
+  const launch = o.mainClass
+    ? `cheerpjRunMain(${JSON.stringify(o.mainClass)}, ${JSON.stringify(classPath)})`
+    : `cheerpjRunJar(${JSON.stringify("/app/" + (o.jarFiles[0] ?? ""))})`;
+  const runApp = o.appletClass ? "" : `
       cheerpjCreateDisplay(${o.width}, ${o.height}, document.getElementById("wr-stage"));
-      ${
-        o.mainClass
-          ? `cheerpjRunMain(${JSON.stringify(o.mainClass)}, ${JSON.stringify(classPath)});`
-          : `cheerpjRunJar(${JSON.stringify("/app/" + (o.jarFiles[0] ?? ""))});`
-      }`;
+      ${launch}.then(function (code) {
+        clearInterval(poll);
+        if (code === 0) {
+          wrStatus("Java application finished");
+        } else {
+          wrStatus("Java application failed");
+          wrError("Java application exited with code " + code);
+        }
+      }).catch(function (e) {
+        clearInterval(poll);
+        wrStatus("Java application failed");
+        wrError("Java application failed: " + (e && e.message || e));
+      });`;
   return `<!doctype html>
 <html lang="en">
 <head>${COMMON_HEAD}
