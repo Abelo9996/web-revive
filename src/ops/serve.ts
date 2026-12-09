@@ -72,8 +72,25 @@ export async function serve(siteDir: string, options: ServeOptions = {}): Promis
         headers["cross-origin-opener-policy"] = "same-origin";
         headers["cross-origin-embedder-policy"] = "require-corp";
       }
+      headers["accept-ranges"] = "bytes";
+      // CheerpJ reads individual parts of a JAR over HTTP.
+      const range = req.method === "GET" && /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? "");
+      if (range && (range[1] || range[2])) {
+        const start = range[1] ? Number(range[1]) : Math.max(0, info.size - Number(range[2]));
+        const end = range[1] && range[2] ? Math.min(Number(range[2]), info.size - 1) : info.size - 1;
+        if (start > end || start >= info.size) {
+          res.writeHead(416, { "content-range": `bytes */${info.size}` }).end();
+          return;
+        }
+        headers["content-range"] = `bytes ${start}-${end}/${info.size}`;
+        headers["content-length"] = String(end - start + 1);
+        res.writeHead(206, headers);
+        createReadStream(target, { start, end }).pipe(res);
+        return;
+      }
       res.writeHead(200, headers);
-      createReadStream(target).pipe(res);
+      if (req.method === "HEAD") res.end();
+      else createReadStream(target).pipe(res);
     } catch {
       res.writeHead(500).end("server error");
     }

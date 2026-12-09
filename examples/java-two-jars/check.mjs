@@ -11,6 +11,10 @@ try {
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();
+    page.on("console", message => console.log(message.type(), message.text()));
+    page.on("response", response => {
+      if (response.status() >= 400 || response.url().endsWith(".jar")) console.log(response.status(), response.url());
+    });
     page.on("pageerror", error => console.error(error.message));
     page.on("requestfailed", request => console.error(request.url(), request.failure()?.errorText));
     await page.goto(server.url, { waitUntil: "domcontentloaded" });
