@@ -19,10 +19,12 @@ try {
     page.on("requestfailed", request => console.error(request.url(), request.failure()?.errorText));
     await page.goto(server.url, { waitUntil: "domcontentloaded" });
     if (process.argv[4] === "--expect-java-failure") {
-      await page.waitForFunction(() => /Java application failed/.test(document.querySelector("#wr-status")?.textContent) &&
-        /(?:exited with code [^0]|Java application failed:)/.test(document.querySelector("#wr-error")?.textContent), undefined, {timeout: 90000});
+      const consolePanel = page.locator("#wr-java-console");
+      await consolePanel.locator("summary").click({timeout: 90000});
+      await page.waitForFunction(() => document.querySelector("#wr-java-log")?.textContent.includes("ClassNotFoundException: Marker"),
+        undefined, {timeout: 90000});
       await page.screenshot({path: screenshot});
-      console.log(await page.locator("#wr-error").innerText());
+      console.log("The packaged page displayed the missing Marker exception.");
     } else {
       const deadline = Date.now() + 120_000;
       while (true) {
