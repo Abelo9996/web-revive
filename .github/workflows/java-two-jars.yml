@@ -33,10 +33,25 @@ jobs:
           jar cf .work/two-jars/support.jar -C .work/two-jars/classes Marker.class
           node dist/cli.js package .work/two-jars --kind java --game .work/two-jars/app.jar --main Start --asset .work/two-jars/support.jar
           node examples/java-two-jars/check.mjs .work/two-jars/site .work/two-jars/marker.png
+      - name: Report a missing runtime class in the packaged browser
+        run: |
+          cd .work/two-jars
+          cat > NeedMarker.java <<'JAVA'
+          public class NeedMarker {
+            public static void main(String[] args) throws Exception {
+              Class.forName("Marker");
+            }
+          }
+          JAVA
+          javac --release 8 NeedMarker.java
+          jar cf incomplete.jar NeedMarker.class
+          cd ../..
+          node dist/cli.js package .work/missing --kind java --game .work/two-jars/incomplete.jar --main NeedMarker
+          node examples/java-two-jars/check.mjs .work/missing/site .work/two-jars/missing.png --expect-java-failure
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: two-jar-browser
-          path: .work/two-jars/marker.png
+          path: .work/two-jars/*.png
           if-no-files-found: warn
           include-hidden-files: true

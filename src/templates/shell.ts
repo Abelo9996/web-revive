@@ -150,15 +150,24 @@ export function javaShell(o: JavaShellOptions): string {
     ? `<applet id="wr-applet" archive="${archive}" code="${escapeHtml(o.appletClass)}" width="${o.width}" height="${o.height}"></applet>`
     : "";
   const classPath = o.jarFiles.map((name) => "/app/" + name).join(":");
-  const runApp = o.appletClass
-    ? ""
-    : `
+  const launch = o.mainClass
+    ? `cheerpjRunMain(${JSON.stringify(o.mainClass)}, ${JSON.stringify(classPath)})`
+    : `cheerpjRunJar(${JSON.stringify("/app/" + (o.jarFiles[0] ?? ""))})`;
+  const runApp = o.appletClass ? "" : `
       cheerpjCreateDisplay(${o.width}, ${o.height}, document.getElementById("wr-stage"));
-      ${
-        o.mainClass
-          ? `cheerpjRunMain(${JSON.stringify(o.mainClass)}, ${JSON.stringify(classPath)});`
-          : `cheerpjRunJar(${JSON.stringify("/app/" + (o.jarFiles[0] ?? ""))});`
-      }`;
+      ${launch}.then(function (code) {
+        clearInterval(poll);
+        if (code === 0) {
+          wrStatus("Java application finished");
+        } else {
+          wrStatus("Java application failed");
+          wrError("Java application exited with code " + code);
+        }
+      }).catch(function (e) {
+        clearInterval(poll);
+        wrStatus("Java application failed");
+        wrError("Java application failed: " + (e && e.message || e));
+      });`;
   return `<!doctype html>
 <html lang="en">
 <head>${COMMON_HEAD}
@@ -172,8 +181,23 @@ export function javaShell(o: JavaShellOptions): string {
   <div id="wr-status">Loading…</div>
   <div id="wr-stage" tabindex="0">${appletTag}</div>
   <pre id="wr-error"></pre>
+  <details id="wr-java-console" hidden><summary>Java console output</summary><pre id="wr-java-log"></pre></details>
   ${creditsHtml(o.credits)}
   <script>${WR_RUNTIME}
+    // CheerpJ also prints uncaught Java exceptions without rejecting its launch promise.
+    var javaConsole = document.getElementById("wr-java-console");
+    var javaLog = document.getElementById("wr-java-log");
+    var messages = [];
+    var log = console.log.bind(console);
+    console.log = function () {
+      log.apply(null, arguments);
+      var line = Array.from(arguments).filter(function (part) { return typeof part === "string"; }).join(" ");
+      if (!line) return;
+      messages.push(line.slice(0, 1000));
+      if (messages.length > 100) messages.shift();
+      javaLog.textContent = messages.join("\\n");
+      javaConsole.hidden = false;
+    };
     var stage = document.getElementById("wr-stage");
     stage.addEventListener("click", function () { stage.focus(); });
     // CheerpJ renders into a canvas once it is ready. Watch for it to call the game started.
