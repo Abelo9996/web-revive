@@ -43,10 +43,19 @@ export async function packageSite(workspaceRoot: string, input: PackageInput): P
 
   if (!existsSync(input.gameFile)) throw new Error(`game file not found: ${input.gameFile}`);
   const assets = input.assets ?? [];
+  const gameName = path.basename(input.gameFile);
+  const sources = new Map([[gameName.toLowerCase(), path.resolve(input.gameFile)]]);
   for (const asset of assets) {
     if (!existsSync(asset)) throw new Error(`asset file not found: ${asset}`);
+    const name = path.basename(asset);
+    const key = name.toLowerCase();
+    const source = path.resolve(asset);
+    const previous = sources.get(key);
+    if (previous && previous !== source) {
+      throw new Error(`cannot package both ${previous} and ${source} as ${name}; rename one of the files`);
+    }
+    sources.set(key, source);
   }
-  const gameName = path.basename(input.gameFile);
   await copyFile(input.gameFile, path.join(ws.siteDir, gameName));
 
   const jarFiles = new Set([gameName]);

@@ -29,6 +29,20 @@ describe("packageSite", () => {
     expect(html).toContain('cheerpjRunMain("Demo", "/app/application.jar:/app/support lib.JAR")');
   });
 
+  it("preserves the working site when a support JAR has the game's filename", async () => {
+    const gameFile = path.join(dir, "app.jar");
+    await mkdir(path.join(dir, "lib"));
+    const dependency = path.join(dir, "lib", "app.jar");
+    const original = buildZip([{ name: "Start.class", data: fakeClass(52) }]);
+    await writeFile(gameFile, original);
+    await writeFile(dependency, buildZip([{ name: "Helper.class", data: fakeClass(52) }]));
+    const work = path.join(dir, "work");
+    const options = { kind: "java" as const, gameFile, mainClass: "Start" };
+    const site = await packageSite(work, options);
+    await expect(packageSite(work, { ...options, assets: [dependency] })).rejects.toThrow(/rename one/);
+    expect(await readFile(path.join(site.siteDir, "app.jar"))).toEqual(original);
+  });
+
   it("keeps a working site intact when a requested support JAR is missing", async () => {
     const gameFile = path.join(dir, "application.jar");
     const support = path.join(dir, "support.jar");
