@@ -29,6 +29,25 @@ describe("packageSite", () => {
     expect(html).toContain('cheerpjRunMain("Demo", "/app/application.jar:/app/support lib.JAR")');
   });
 
+  it("keeps a working site intact when a requested support JAR is missing", async () => {
+    const gameFile = path.join(dir, "application.jar");
+    const support = path.join(dir, "support.jar");
+    const work = path.join(dir, "work");
+    const original = buildZip([{ name: "Demo.class", data: fakeClass(52) }]);
+    await writeFile(gameFile, original);
+    await writeFile(support, buildZip([{ name: "Helper.class", data: fakeClass(52) }]));
+    const options = { kind: "java" as const, gameFile, mainClass: "Demo", assets: [support] };
+    const first = await packageSite(work, options);
+    const html = await readFile(first.indexHtml, "utf8");
+
+    await writeFile(gameFile, buildZip([{ name: "Changed.class", data: fakeClass(52) }]));
+    const missing = path.join(dir, "missing.jar");
+    await expect(packageSite(work, { ...options, assets: [support, missing] }))
+      .rejects.toThrow(`asset file not found: ${missing}`);
+    expect(await readFile(first.indexHtml, "utf8")).toBe(html);
+    expect(await readFile(path.join(first.siteDir, "application.jar"))).toEqual(original);
+  });
+
   it("builds a Flash site that references the bundled Ruffle and the game", async () => {
     const ruffleDir = path.join(dir, "ruffle-cache");
     await mkdir(ruffleDir, { recursive: true });
