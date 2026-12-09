@@ -33,6 +33,11 @@ jobs:
           jar cf .work/two-jars/support.jar -C .work/two-jars/classes Marker.class
           node dist/cli.js package .work/two-jars --kind java --game .work/two-jars/app.jar --main Start --asset .work/two-jars/support.jar
           node examples/java-two-jars/check.mjs .work/two-jars/site .work/two-jars/marker.png
+      - name: Launch the same window from its manifest
+        run: |
+          jar cfe .work/two-jars/runnable.jar Start -C .work/two-jars/classes .
+          node dist/cli.js package .work/manifest --kind java --game .work/two-jars/runnable.jar
+          node examples/java-two-jars/check.mjs .work/manifest/site .work/two-jars/manifest.png
       - name: Report a missing runtime class in the packaged browser
         run: |
           cd .work/two-jars
