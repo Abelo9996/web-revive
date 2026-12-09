@@ -1,0 +1,17 @@
+name: Math Slash README visitor
+on:
+  push:
+    branches: [qa/math-slash-readme-623f8ce69]
+permissions:
+  contents: read
+jobs:
+  visit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: node visitor-check.cjs
