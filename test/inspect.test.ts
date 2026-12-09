@@ -49,6 +49,21 @@ describe("inspect", () => {
     expect(r.findings.some((f) => f.what === "Java applet")).toBe(true);
   });
 
+  it.each([
+    ["missing", "Other.class", "", "may-have-problems"],
+    ["present", "demo/Game.class", "", "likely"],
+    ["versioned", "META-INF/versions/11/demo/Game.class", "Multi-Release: true\r\n", "likely"],
+  ])("checks the manifest entry class (%s)", async (_, member, attribute, verdict) => {
+    const jar = buildZip([
+      { name: "META-INF/MANIFEST.MF", data: Buffer.from(`Manifest-Version: 1.0\r\nMain-Class: demo.Game\r\n${attribute}\r\n`) },
+      { name: member, data: fakeClass(52, "main ([Ljava/lang/String;)V") },
+    ]);
+    const report = await inspect(await write("app.jar", jar));
+    expect(report.compatibility).toBe(verdict);
+    expect(report.java?.mainClass).toBe("demo.Game");
+    expect(report.java?.mainClassBundled).toBe(verdict === "likely");
+  });
+
   it("rejects a jar with native libraries as not supported", async () => {
     const jar = buildZip([
       { name: "Game.class", data: fakeClass(52, "java/applet/Applet loadLibrary") },
