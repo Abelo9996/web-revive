@@ -79,6 +79,8 @@ export interface SwfInfo {
 export interface JavaInfo {
   manifest: Record<string, string>;
   mainClass: string | null;
+  /** Present for a JAR declaring Main-Class. */
+  mainClassBundled?: boolean;
   appletClasses: string[];
   entryClasses: string[];
   classCount: number;
