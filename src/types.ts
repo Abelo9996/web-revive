@@ -81,6 +81,8 @@ export interface JavaInfo {
   mainClass: string | null;
   /** Present for a JAR declaring Main-Class. */
   mainClassBundled?: boolean;
+  /** Relative or absolute entries declared by the main manifest. */
+  manifestClassPath?: string[];
   appletClasses: string[];
   entryClasses: string[];
   classCount: number;

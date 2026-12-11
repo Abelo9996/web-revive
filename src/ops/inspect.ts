@@ -175,6 +175,14 @@ function javaReport(source: string, filePath: string, java: JavaInfo): InspectRe
     });
   }
 
+  if (java.manifestClassPath?.length) {
+    findings.push({
+      what: "Manifest class path declared",
+      reason: `The JAR lists ${java.manifestClassPath.join(", ")}. Check that these dependencies are available alongside the entry JAR, and pass locally available dependency JARs with --asset when packaging.`,
+      severity: "warn",
+    });
+  }
+
   notes.push("CheerpJ is proprietary software from Leaning Technologies, loaded at runtime from its CDN. Free for personal use; check its license for commercial use.");
 
   const blocked = findings.some((f) => f.severity === "block");
