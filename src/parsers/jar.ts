@@ -47,6 +47,10 @@ const FILE_REFS = [
 const NATIVE_LIB_EXT = [".so", ".dll", ".jnilib", ".dylib"];
 const MAIN_DESCRIPTOR = "([Ljava/lang/String;)V";
 
+function manifestValue(main: Record<string, string>, name: string): string | undefined {
+  return Object.entries(main).find(([key]) => key.toLowerCase() === name.toLowerCase())?.[1];
+}
+
 /** Parse a JAR (a ZIP) into a Java compatibility picture. */
 export function parseJar(buf: Buffer): JavaInfo {
   const entries = readZipEntries(buf);
@@ -54,9 +58,9 @@ export function parseJar(buf: Buffer): JavaInfo {
   const manifest = manifestEntry ? parseManifest(readZipEntry(buf, manifestEntry).toString("utf8")) : {};
 
   const classEntries = entries.filter((e) => e.name.endsWith(".class"));
-  const mainClass = manifest["Main-Class"] ?? null;
+  const mainClass = manifestValue(manifest, "Main-Class") ?? null;
   const mainPath = mainClass ? mainClass.replace(/\./g, "/") + ".class" : null;
-  const multiRelease = manifest["Multi-Release"]?.toLowerCase() === "true";
+  const multiRelease = manifestValue(manifest, "Multi-Release")?.toLowerCase() === "true";
   const nativeLibEntries = entries
     .filter((e) => NATIVE_LIB_EXT.some((ext) => e.name.toLowerCase().endsWith(ext)))
     .map((e) => e.name);
@@ -92,7 +96,7 @@ export function parseJar(buf: Buffer): JavaInfo {
 
   if (nativeLibEntries.length) evidence.push(`native library files bundled: ${nativeLibEntries.join(", ")}`);
   if (appletClasses.length) evidence.push(`applet classes: ${appletClasses.join(", ")}`);
-  if (manifest["Main-Class"]) evidence.push(`manifest Main-Class: ${manifest["Main-Class"]}`);
+  if (mainClass) evidence.push(`manifest Main-Class: ${mainClass}`);
 
   return {
     manifest,
@@ -147,6 +151,7 @@ export function parseManifest(text: string): Record<string, string> {
   const out: Record<string, string> = {};
   const logical: string[] = [];
   for (const raw of text.split(/\r\n|\r|\n/)) {
+    if (raw === "") break; // Named entries cannot override archive-wide attributes.
     if (raw.startsWith(" ") && logical.length) {
       logical[logical.length - 1] += raw.slice(1);
     } else {

@@ -42,6 +42,19 @@ describe("parseJar", () => {
     expect(info.usesNetworking).toBe(true);
   });
 
+  it("uses the folded, case-insensitive main attribute from the archive-wide section", () => {
+    const jar = buildZip([
+      { name: "META-INF/MANIFEST.MF", data: Buffer.from(
+        "Manifest-Version: 1.0\r\nmain-class: com.example.\r\n Game\r\n\r\n" +
+        "Name: other.class\r\nMain-Class: other.Missing\r\n\r\n"
+      ) },
+      { name: "com/example/Game.class", data: fakeClass(52, "main ([Ljava/lang/String;)V") },
+    ]);
+    const info = parseJar(jar);
+    expect(info.mainClass).toBe("com.example.Game");
+    expect(info.mainClassBundled).toBe(true);
+  });
+
   it("flags bundled native libraries", () => {
     const jar = buildZip([
       { name: "META-INF/MANIFEST.MF", data: Buffer.from(MANIFEST) },
