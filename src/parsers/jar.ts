@@ -59,6 +59,7 @@ export function parseJar(buf: Buffer): JavaInfo {
 
   const classEntries = entries.filter((e) => e.name.endsWith(".class"));
   const mainClass = manifestValue(manifest, "Main-Class")?.trim() || null;
+  const manifestClassPath = manifestValue(manifest, "Class-Path")?.split(/\s+/).filter(Boolean);
   const mainPath = mainClass ? mainClass.replace(/\./g, "/") + ".class" : null;
   const multiRelease = manifestValue(manifest, "Multi-Release")?.toLowerCase() === "true";
   const nativeLibEntries = entries
@@ -101,6 +102,7 @@ export function parseJar(buf: Buffer): JavaInfo {
   return {
     manifest,
     mainClass,
+    ...(manifestClassPath?.length && { manifestClassPath }),
     ...(mainPath && { mainClassBundled: classEntries.some(({ name }) =>
       name === mainPath || (multiRelease && name.replace(/^META-INF\/versions\/\d+\//, "") === mainPath)
     ) }),
