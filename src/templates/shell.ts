@@ -113,7 +113,10 @@ export function flashShell(o: FlashShellOptions): string {
     window.RufflePlayer = window.RufflePlayer || {};
     var stage = document.getElementById("wr-stage");
     stage.addEventListener("click", function () { stage.focus(); });
-    window.addEventListener("load", function () { stage.focus(); });
+    function focusStageIfUnclaimed() {
+      if (!document.activeElement || document.activeElement === document.body) stage.focus();
+    }
+    window.addEventListener("load", focusStageIfUnclaimed);
     window.addEventListener("DOMContentLoaded", function () {
       try {
         var ruffle = window.RufflePlayer.newest();
@@ -131,7 +134,7 @@ export function flashShell(o: FlashShellOptions): string {
         });
         var core = player.ruffle ? player.ruffle() : player;
         core.load({ url: ${JSON.stringify(o.swfFile)}, parameters: ${flashvars}, autoplay: "on", unmuteOverlay: "hidden" })
-          .then(function () { window.__wr.started = true; wrStatus("Running"); stage.focus(); })
+          .then(function () { window.__wr.started = true; wrStatus("Running"); focusStageIfUnclaimed(); })
           .catch(function (e) { wrError("Ruffle load failed: " + (e && e.message || e)); });
       } catch (e) {
         wrError("Ruffle could not start: " + (e && e.message || e));
