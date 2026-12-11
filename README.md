@@ -2,14 +2,14 @@
 
 # web-revive
 
-### Turn an old Flash or Java web game into a playable page and a gameplay recording.
+Browser game launcher for Flash and Java. Turn an archived game into a playable page and record the result. Try Math Slash or Reversi.
+
+<a href="https://abelo9996.github.io/web-revive/math-slash/"><img src="docs/demo.gif" alt="Play Math Slash, the Flash game shown in this recording" width="420" /></a>
 
 [![CI](https://github.com/Abelo9996/web-revive/actions/workflows/ci.yml/badge.svg)](https://github.com/Abelo9996/web-revive/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node 20+](https://img.shields.io/badge/node-20%2B-339933?logo=nodedotjs&logoColor=white)](package.json)
-[![MCP server](https://img.shields.io/badge/MCP-server-5c4ee5)](#use-it-with-your-agent)
 
-<a href="https://abelo9996.github.io/web-revive/math-slash/"><img src="docs/demo.gif" alt="Play Math Slash, the Flash game shown in this recording" width="420" /></a>
 
 <sub>After the intro, choose <strong>Play</strong> and slice the tiles that solve the equation. The <a href="examples/flash-mathslash">Math Slash example</a> includes the original game, its license and the steps to reproduce the recording.</sub>
 
