@@ -62,6 +62,12 @@ describe("inspect", () => {
     expect(report.compatibility).toBe(verdict);
     expect(report.java?.mainClass).toBe("demo.Game");
     expect(report.java?.mainClassBundled).toBe(verdict === "likely");
+    if (verdict === "may-have-problems") {
+      expect(report.findings).toContainEqual(expect.objectContaining({
+        what: "Manifest entry class is missing from the JAR",
+        reason: expect.stringContaining("demo/Game.class"),
+      }));
+    }
   });
 
   it("rejects a jar with native libraries as not supported", async () => {

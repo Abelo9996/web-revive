@@ -142,7 +142,7 @@ function javaReport(source: string, filePath: string, java: JavaInfo): InspectRe
   } else if (java.mainClassBundled === false) {
     findings.push({
       what: "Manifest entry class is missing from the JAR",
-      reason: `The manifest declares ${java.mainClass}, but the archive does not contain its class file. Check whether a separate class-path dependency supplies it before packaging.`,
+      reason: `The manifest declares ${java.mainClass}. Look for ${java.mainClass?.replaceAll(".", "/")}.class in the JAR or a separate class-path dependency before packaging.`,
       severity: "warn",
     });
   } else if (runnable) {
