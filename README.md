@@ -4,7 +4,12 @@
 
 Browser game launcher for Flash and Java. Turn an archived game into a playable page and record the result. Try Math Slash or Reversi.
 
-<a href="https://abelo9996.github.io/web-revive/math-slash/"><img src="docs/demo.gif" alt="Play Math Slash, the Flash game shown in this recording" width="420" /></a>
+<a href="https://abelo9996.github.io/web-revive/math-slash/">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/demo-still.png">
+  <img src="docs/demo.gif" alt="The revived Math Slash title screen has Play, Hint, and Info buttons" width="420">
+</picture>
+</a>
 
 [![CI](https://github.com/Abelo9996/web-revive/actions/workflows/ci.yml/badge.svg)](https://github.com/Abelo9996/web-revive/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
