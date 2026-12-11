@@ -40,7 +40,7 @@ export interface JavaShellOptions {
 
 const COMMON_HEAD = `
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />`;
+  <meta name="viewport" content="width=device-width, initial-scale=1" />`;
 
 const COMMON_STYLE = `
     :root { color-scheme: dark light; }
@@ -100,7 +100,7 @@ export function flashShell(o: FlashShellOptions): string {
 <head>${COMMON_HEAD}
   <title>${escapeHtml(o.title)}</title>
   <style>${COMMON_STYLE}
-    #wr-stage { width: ${o.width}px; height: ${o.height}px; }
+    #wr-stage { width: min(${o.width}px, 100%); aspect-ratio: ${o.width} / ${o.height}; }
   </style>
 </head>
 <body>
