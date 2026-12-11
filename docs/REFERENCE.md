@@ -90,3 +90,7 @@ flowchart LR
 | `report` | Markdown and JSON: source URL, captures, file hashes, runtime versions, commands, compatibility findings, verification results, limits | |
 
 Every step is a CLI subcommand (add `--json`) and an MCP tool. The tool never calls an LLM.
+
+### Locate a Java entry class
+
+Run `web-revive inspect app.jar` before packaging. If the verdict says the entry class is missing, match the reported class to its path in the original archive. A class named `example.Game` corresponds to `example/Game.class`. Inspect the main JAR and any companion JAR that shipped with it. The [two-JAR example](../examples/java-two-jars) shows packaging with a recorded dependency; keep the original archive and companion files together when reproducing it.
