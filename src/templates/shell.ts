@@ -107,6 +107,7 @@ export function flashShell(o: FlashShellOptions): string {
   <div id="wr-status">Loading…</div>
   <div id="wr-stage" tabindex="0"></div>
   <button class="wr-btn" id="wr-fullscreen">Fullscreen</button>
+  <div id="wr-fullscreen-status" role="status"></div>
   <pre id="wr-error"></pre>
   ${creditsHtml(o.credits)}
   <script>${WR_RUNTIME}
@@ -130,7 +131,20 @@ export function flashShell(o: FlashShellOptions): string {
           wrStatus("Running");
         });
         document.getElementById("wr-fullscreen").addEventListener("click", function () {
-          if (player.requestFullscreen) player.requestFullscreen();
+          var fullscreenStatus = document.getElementById("wr-fullscreen-status");
+          function showUnavailable() {
+            fullscreenStatus.textContent = "Fullscreen is unavailable here. You can still play on this page.";
+          }
+          fullscreenStatus.textContent = "";
+          try {
+            if (player.requestFullscreen && document.fullscreenEnabled !== false) {
+              Promise.resolve(player.requestFullscreen()).catch(showUnavailable);
+            } else {
+              showUnavailable();
+            }
+          } catch (e) {
+            showUnavailable();
+          }
         });
         var core = player.ruffle ? player.ruffle() : player;
         core.load({ url: ${JSON.stringify(o.swfFile)}, parameters: ${flashvars}, autoplay: "on", unmuteOverlay: "hidden" })
