@@ -55,6 +55,15 @@ describe("parseJar", () => {
     expect(info.mainClassBundled).toBe(true);
   });
 
+  it("treats a blank main attribute as missing", () => {
+    const archive = buildZip([
+      { name: "META-INF/MANIFEST.MF", data: Buffer.from("Manifest-Version: 1.0\nMain-Class:  \n\n") },
+    ]);
+    const info = parseJar(archive);
+    expect(info.mainClass).toBeNull();
+    expect(info.mainClassBundled).toBeUndefined();
+  });
+
   it("flags bundled native libraries", () => {
     const jar = buildZip([
       { name: "META-INF/MANIFEST.MF", data: Buffer.from(MANIFEST) },

@@ -58,7 +58,7 @@ export function parseJar(buf: Buffer): JavaInfo {
   const manifest = manifestEntry ? parseManifest(readZipEntry(buf, manifestEntry).toString("utf8")) : {};
 
   const classEntries = entries.filter((e) => e.name.endsWith(".class"));
-  const mainClass = manifestValue(manifest, "Main-Class") ?? null;
+  const mainClass = manifestValue(manifest, "Main-Class")?.trim() || null;
   const mainPath = mainClass ? mainClass.replace(/\./g, "/") + ".class" : null;
   const multiRelease = manifestValue(manifest, "Multi-Release")?.toLowerCase() === "true";
   const nativeLibEntries = entries
