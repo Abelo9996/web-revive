@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, it } from "vitest";
 import { serve } from "../src/ops/serve.js";
+import { flashShell } from "../src/templates/shell.js";
 
 it("serves JAR byte ranges for the Java runtime", async () => {
   const dir = await mkdtemp(path.join(tmpdir(), "wr-range-"));
@@ -30,4 +31,18 @@ it("serves JAR byte ranges for the Java runtime", async () => {
     await server.close();
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+
+it("preserves Flash aspect ratio alongside page padding and allows zoom", () => {
+  const html = flashShell({
+    title: "Local archive",
+    swfFile: "item.swf",
+    rufflePath: "ruffle",
+    credits: { runtimeName: "Ruffle" },
+    width: 640,
+    height: 480,
+  });
+  expect(html).toContain("width: min(640px, 100%); aspect-ratio: 640 / 480");
+  expect(html).toContain('content="width=device-width, initial-scale=1"');
 });
