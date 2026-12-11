@@ -17,7 +17,7 @@ import { Workspace } from "./util/evidence.js";
 import type { InspectReport, RuntimeInfo } from "./types.js";
 
 const program = new Command();
-program.name("web-revive").description("Bring dead Flash and Java web games back to life in a modern browser.").version("0.2.0");
+program.name("web-revive").description("Bring dead Flash and Java web games back to life in a modern browser.").version("0.2.1");
 
 program
   .command("revive")

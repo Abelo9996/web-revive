@@ -5,9 +5,12 @@ Keep a Changelog, and this project aims to follow Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.2.1]
+
 ### Fixed
 
 - If Chromium cannot start, verification saves a failed result with installation guidance and leaves no preview server running.
+- The npm quick start shows how to obtain the Math Slash example and its license before running the CLI.
 
 ## [0.2.0] - 2026-10-23
 
